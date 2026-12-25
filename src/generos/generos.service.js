@@ -1,5 +1,6 @@
 ﻿import { AppDataSource, isUniqueViolation } from '../data-source.js';
 import { Genero } from '../entities/Genero.js';
+import { Juego } from '../entities/Juego.js';
 import { HttpError } from '../errors.js';
 
 const repo = () => AppDataSource.getRepository(Genero);
@@ -13,15 +14,26 @@ async function save(genero) {
   }
 }
 
-// TODO fase 2: contar los juegos de cada género con QueryBuilder + leftJoin
-export function findAll() {
-  return repo().find({ order: { nombre: 'ASC' } });
+// consulta todos los genero ordenados junto a la cantidad de juegos que tiene ese genero
+export async function findAll(){
+  const rows = await repo()
+    .createQueryBuilder('g')
+    .leftJoin('g.juegos', 'j')
+    .select('g.id', 'id')
+    .addSelect('g.nombre', 'nombre')
+    .addSelect('COUNT(j.id)', 'numJuegos')
+    .groupBy('g.id')
+    .orderBy('g.nombre', 'ASC')
+    .getRawMany();
+    return rows.map((r) => ({ ...r, numJuegos: Number(r.numJuegos)}));
 }
 
-// TODO fase 2: aceptar { withJuegos = false } para cargar los juegos del género
-export async function findOne(id) {
-  const genero = await repo().findOneBy({ id });
-  if (!genero) throw new HttpError(404, `No existe el género ${id}`);
+// busca un genero por su id (si tiene juegos los carga por el withjuegos)
+export async function findOne(id, { withJuegos = false}= {}) {
+  const genero= await repo().findOne({ 
+    where: {id}, 
+    relations: {juegos: withJuegos}});
+  if (!genero) throw new HttpError(404, `No existe el genero ${id}`);
   return genero;
 }
 
@@ -35,8 +47,10 @@ export async function update(id, data) {
   return save(genero);
 }
 
-// TODO fase 2: comprobar si tiene juegos antes de borrar y lanzar 409
+// busca el genero por su id, comprueba cuantos juegos tiene asociados y si tiene lanza error
 export async function remove(id) {
   const genero = await findOne(id);
+  const count = await AppDataSource.getRepository(Juego).countBy({genero: {id}});
+  if (count > 0) throw new HttpError(409, `No se puede borrar: el genero tiene ${count} juegos`);
   await repo().remove(genero);
 }

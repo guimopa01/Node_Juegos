@@ -47,17 +47,3 @@ export async function remove(id) {
   const plataforma = await findOne(id);
   await repo().remove(plataforma);
 }
-
-//funciona correctamente la creacion, modificacion y edicion de plataformas
-
-/*
-1. ¿Por qué `findOne` es `async` y `findAll` no, si las dos consultan la base de datos? 
-(Pista: ¿qué devuelve `repo().find()`? ¿Qué hace `findOne` **después** de consultar?)
-
-Porque findOne tiene que esperar la respuesta de la consulta y findall lo busca todo, asi que no tiene que esperar nada
-
-2. En `plataformas.api.js`, ¿por qué `GET /api/plataformas` no lleva `requireAdmin` y `POST` sí?
-
-Porque asi cualquiera que inicie sesion puede ver las plataformas, pero solo el admin las puede crear y modificar
-
-*/
