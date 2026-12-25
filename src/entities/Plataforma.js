@@ -14,5 +14,6 @@ export const PlataformaSchema = new EntitySchema({
   tableName: 'plataforma',
   columns: {
     id: { type: 'integer', primary: true, generated: true },
+    nombre: { type: 'varchar', length: 50, unique: true },
   },
 });
