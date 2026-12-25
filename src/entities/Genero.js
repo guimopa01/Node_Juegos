@@ -1,4 +1,4 @@
-import { EntitySchema } from 'typeorm';
+﻿import { EntitySchema } from 'typeorm';
 
 export class Genero {
   constructor(nombre) {
@@ -6,8 +6,6 @@ export class Genero {
   }
 }
 
-// Lado "1" de la relación 1:N Genero -> Juego (como Pais -> Provincia en la agenda).
-// La clave ajena genero_id vive en la tabla juego.
 export const GeneroSchema = new EntitySchema({
   name: 'Genero',
   target: Genero,
@@ -16,7 +14,8 @@ export const GeneroSchema = new EntitySchema({
     id:     { type: 'integer', primary: true, generated: true },
     nombre: { type: 'varchar', length: 50, unique: true },
   },
-  relations: {
-    juegos: { type: 'one-to-many', target: 'Juego', inverseSide: 'genero' },
-  },
+  // TODO fase 2: descomentar cuando Juego tenga la relación genero
+  // relations: {
+  //   juegos: { type: 'one-to-many', target: 'Juego', inverseSide: 'genero' },
+  // },
 });
