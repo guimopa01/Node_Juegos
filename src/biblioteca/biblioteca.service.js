@@ -13,7 +13,7 @@ export async function findOne(userId, id) {
 }
 
 export function findByJuego(userId, juegoId) {
-  todo('fase 4');
+  return null; // Se implementa en la fase 4
 }
 
 export async function add(userId, data) {

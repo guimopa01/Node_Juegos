@@ -53,10 +53,7 @@ export function optionalInt(value, field, errors, { min = 1, max = Number.MAX_SA
   return n;
 }
 
-// Lista de ids. Desde un formulario con checkboxes llega:
-//   - nada (undefined) si no se marca ninguno,
-//   - un texto ("3") si se marca uno,
-//   - un array (["3", "5"]) si se marcan varios.
+// Lista de ids
 export function idList(value, field, errors) {
   if (value === undefined) return undefined;
   const list = Array.isArray(value) ? value : [value];
@@ -68,5 +65,4 @@ export function idList(value, field, errors) {
   return [...new Set(ids)]; // sin repetidos
 }
 
-// Solo copia al resultado las claves que no son undefined
 export const defined = (obj) => Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined));

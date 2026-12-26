@@ -35,3 +35,14 @@ en lugar de `leftJoinAndSelect`? Pruébalo con un juego sin género.
 
 Si cambiamos a innerjoin dejarian de salirnos los juegos que no tienen genero, porque el innerjoin solo
 permite datos que coincidan en las 2 tablas
+
+
+Fase 3
+
+Comprobaciones:
+
+Funciona correctamente las plataformas y su filtro
+
+
+Fase 4
+

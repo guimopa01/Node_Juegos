@@ -1,4 +1,4 @@
-﻿import { EntitySchema } from 'typeorm';
+﻿import { EntitySchema, JoinTable } from 'typeorm';
 
 export class Juego {
   constructor(titulo) {
@@ -15,7 +15,7 @@ export const JuegoSchema = new EntitySchema({
   tableName: 'juego',
   columns: {
     id: { type: 'integer', primary: true, generated: true },
-    titulo: { type: 'varchar', lenght: 150, unique: true},
+    titulo: { type: 'varchar', length: 150, unique: true},
     anio: { type: 'integer', nullable: true},
     descripcion: { type: 'text', nullable: true},
     portada: { type: 'varchar', nullable: true},
@@ -27,6 +27,17 @@ export const JuegoSchema = new EntitySchema({
       inverseSide: 'juegos',
       joinColumn: { name: 'genero_id'},
       nullable: true,
-      onDelete: 'RESTRICT',  }, // NO SE PUEDE BORRAR UN GENERO QUE TENGA JUEGOS ASOCIADOS
+      onDelete: 'RESTRICT',  },
+       // NO SE PUEDE BORRAR UN GENERO QUE TENGA JUEGOS ASOCIADOS
+    plataformas:{
+      type: 'many-to-many',
+      target: 'Plataforma',
+      inverseSide: 'juegos',
+      joinTable: {
+        name: 'juego_plataforma',
+        joinColumn: { name: 'juego_id'},
+        inverseJoinColumn: { name: 'plataforma_id'},
+      },
+    },
     },
 });
