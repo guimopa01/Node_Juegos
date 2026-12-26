@@ -60,7 +60,6 @@ router.get('/', async (req, res) => {
   });
 });
 
-// /new tiene que ir ANTES que /:id; si no, Express entendería que "new" es un id
 router.get('/new', requireAdmin, async (req, res) => {
   await renderForm(res, { title: 'Nuevo juego', juego: { plataformaIds: [] }, action: '/juegos' });
 });

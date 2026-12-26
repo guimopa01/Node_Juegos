@@ -1,14 +1,19 @@
 ﻿import { EntitySchema } from 'typeorm';
 
+export const ROLES = ['user', 'admin'];
+
 export class User {
-  constructor(email, passwordHash, name, role = 'user') {
+  constructor(name, email, passwordHash, role = 'user') {
+    this.name = name;
     this.email = email;
     this.passwordHash = passwordHash;
-    this.name = name;
     this.role = role;
   }
-}
 
+  toPublic() {
+    return { id: this.id, name: this.name, email: this.email, role: this.role };
+  }
+}
 export const UserSchema = new EntitySchema({
   name: 'User',
   target: User,

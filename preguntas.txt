@@ -17,3 +17,21 @@ Porque asi cualquiera que inicie sesion puede ver las plataformas, pero solo el 
 
 
 Fase 2
+
+Comprobaciones:
+
+Tenia unos cuantos errores en el catalogo pero ya estan solucionados.
+Ahora ya se pueden crear juegos y categorias sin problemas
+
+Preguntas:
+
+1. Busca en `juegos.web.js` la ruta `GET /new`. 
+¿Por qué tiene que estar escrita **antes** que `GET /:id`?
+
+Tiene que ir antes porque si no creeria que new es el id
+
+2. En `findAll`, ¿qué pasaría si usaras `innerJoinAndSelect('j.genero', 'g')` 
+en lugar de `leftJoinAndSelect`? Pruébalo con un juego sin género.
+
+Si cambiamos a innerjoin dejarian de salirnos los juegos que no tienen genero, porque el innerjoin solo
+permite datos que coincidan en las 2 tablas
