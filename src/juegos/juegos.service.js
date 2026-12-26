@@ -4,6 +4,7 @@ import { Juego } from '../entities/Juego.js';
 import { HttpError } from '../errors.js';
 import { Entrada } from '../entities/Entrada.js';
 import { IsNull, Not } from 'typeorm';
+import { borrarPortada } from './juegos.upload.js';
 import * as plataformas from '../plataformas/plataformas.service.js'
 
 const repo = () => AppDataSource.getRepository(Juego);
@@ -15,6 +16,15 @@ async function save(juego) {
     if (isUniqueViolation(e)) throw new HttpError(409, 'Ya existe un juego con ese título');
     throw e;
   }
+}
+
+export async function setPortada(id, fichero) {
+  const juego = await findOne(id);
+  const anterior = juego.portada;
+  juego.portada = fichero;
+  await repo().save(juego);
+  await borrarPortada(anterior);
+  return juego;
 }
 
 const Sin_estadisticas = { notaMedia: null, numJugadores: 0};
@@ -104,6 +114,7 @@ export async function detalle(id) {
 export async function remove(id) {
   const juego = await findOne(id);
   await repo().remove(juego);
+  await borrarPortada(juego.portada);
 }
 
 export async function create({ titulo, anio = null, descripcion = null, generoId = null, plataformaIds = []}){
