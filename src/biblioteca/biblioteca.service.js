@@ -13,6 +13,12 @@ export function findAll(userId, { estado } = {}) {
   });
 }
 
+export function contarJugando(userId) {
+  return repo().count({
+    where: { user: { id: userId }, estado: 'jugando' },
+  });
+}
+
 export async function resumen(userId) {
   const rows = await repo()
     .createQueryBuilder('e')

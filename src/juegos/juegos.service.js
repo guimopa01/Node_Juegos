@@ -9,6 +9,8 @@ import * as plataformas from '../plataformas/plataformas.service.js'
 
 const repo = () => AppDataSource.getRepository(Juego);
 
+const Juegos_por_pagina = 12;
+
 async function save(juego) {
   try {
     return await repo().save(juego);
@@ -22,6 +24,15 @@ export async function setPortada(id, fichero) {
   const juego = await findOne(id);
   const anterior = juego.portada;
   juego.portada = fichero;
+  await repo().save(juego);
+  await borrarPortada(anterior);
+  return juego;
+}
+
+export async function quitarPortada(id) {
+  const juego = await findOne(id);
+  const anterior = juego.portada;
+  juego.portada = null;
   await repo().save(juego);
   await borrarPortada(anterior);
   return juego;
@@ -51,21 +62,43 @@ aplica las filtros de titulo o genero si existen
 y se añade a cada juegos sus stats
 Se añade plataformas al catalogo y se usan 2 join para que 
 al filtrar una plataforma no desaparezcan las otras*/
-export async function findAll({ q, generoId, plataformaId} = {}){
+export async function findAll({ q, generoId, plataformaId, orden = 'titulo' } = {}, { pagina } = {},){
+  const ordenar = {
+    titulo: { 'j.titulo': 'ASC' },
+    anio_desc: { 'j.anio': 'DESC' },
+    anio_asc: { 'j.anio': 'ASC' },
+  };
+  const order = ordenar[orden] ?? ordenar.titulo;
   const qb = repo()
     .createQueryBuilder('j')
     .leftJoinAndSelect('j.genero', 'g')
     .leftJoinAndSelect('j.plataformas', 'p')
-    .orderBy('j.titulo', 'ASC')
+    .orderBy(order)
     .addOrderBy('p.nombre', 'ASC');
   if (q) qb.andWhere('j.titulo LIKE :q', {q: `%${q}%`});
   if (generoId) qb.andWhere('g.id = :generoId', { generoId });
   if (plataformaId) qb. innerJoin('j.plataformas', 'pf', 'pf.id = :plataformaId', { plataformaId });
 
+  if (pagina !== undefined) {
+    const [juegos, total] = await qb
+      .skip((pagina - 1) * Juegos_por_pagina)
+      .take(Juegos_por_pagina)
+      .getManyAndCount();
+    const stats = await estadisticas(juegos.map((j) => j.id));
+    return {
+      juegos: juegos.map((j) => Object.assign(j, stats.get(j.id) ?? Sin_estadisticas)),
+      total,
+      paginas: Math.max(1, Math.ceil(total / Juegos_por_pagina)),
+    };
+  }
   const juegos = await qb.getMany();
   const stats = await estadisticas(juegos.map((j) => j.id));
-  return juegos.map((j) => Object.assign(j, stats.get(j.id) ?? Sin_estadisticas));
-}
+  return juegos.map((j) => Object.assign(j, stats.get(j.id) ?? Sin_estadisticas));}
+
+  export function findPaginacion(filtros = {}) {
+    const { pagina = 1, ...criterios} = filtros;
+    return findAll(criterios, { pagina });
+  }
 
 /* busca el genero por su id para asignarlo al juego
 si no tiene devuelve null y si tiene lo devuelve

@@ -22,6 +22,11 @@
       <option value="<%= p.id %>" <%= p.id === filtros.plataformaId ? 'selected' : '' %>><%= p.nombre %></option>
     <% }) %>
   </select>
+  <select name="orden" aria-label="Orden">
+    <option value="titulo" <%= filtros.orden === 'titulo' ? 'selected' : '' %>>Título</option>
+    <option value="anio_desc" <%= filtros.orden === 'anio_desc' ? 'selected' : '' %>>Año (más recientes)</option>
+    <option value="anio_asc" <%= filtros.orden === 'anio_asc' ? 'selected' : '' %>>Año (más antiguos)</option>
+  </select>
   <button type="submit" class="btn">Filtrar</button>
   <% if (filtros.q || filtros.generoId || filtros.plataformaId) { %><a href="/juegos" class="btn">Quitar filtros</a><% } %>
 </form>

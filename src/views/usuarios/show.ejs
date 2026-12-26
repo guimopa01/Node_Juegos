@@ -1,0 +1,19 @@
+<%- include('../partials/header') %>
+
+<h1>Perfil de <%= perfil.nombre %></h1>
+
+<p>Total de juegos completados: <%= perfil.totalCompletados %></p>
+
+<h2>Juegos completados</h2>
+
+<% if (perfil.juegos.length === 0) { %>
+  <p class="empty">No hay juegos completados.</p>
+<% } else { %>
+  <ul>
+    <% perfil.juegos.forEach((juego) => { %>
+      <li><a href="/juegos/<%= juego.id %>"><%= juego.titulo %></a></li>
+    <% }); %>
+  </ul>
+<% } %>
+
+<%- include('../partials/footer') %>

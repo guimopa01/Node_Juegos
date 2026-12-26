@@ -12,7 +12,7 @@
     <nav class="nav">
       <% if (locals.user) { %>
         <a href="/juegos" class="btn">Catálogo</a>
-        <a href="/biblioteca" class="btn">Mi biblioteca</a>
+        <a href="/biblioteca" class="btn">Mi biblioteca - Jugando (<%= jugandoCount %>)</a>
         <a href="/ranking" class="btn">Ranking</a>
         <% if (isAdmin) { %>
           <a href="/generos" class="btn">Géneros</a>

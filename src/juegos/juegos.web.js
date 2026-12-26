@@ -19,6 +19,7 @@ const MESSAGES = {
   portada: 'Portada actualizada.',
   added: 'Juego añadido a tu biblioteca.',
   welcome: 'Cuenta creada. ¡Bienvenido/a!',
+  portadaQuitada: 'Portada quitada.',
 };
 
 // El formulario necesita los géneros (<select>) y las plataformas (checkboxes)
@@ -50,9 +51,26 @@ const fromBody = (body) => ({
 
 router.get('/', async (req, res) => {
   const filtros = parseFiltros(req.query);
+  const result = await service.findPaginacion(filtros);
+  const urlPag = (pagina) => {
+    const params = new URLSearchParams();
+    if (filtros.q) params.set('q', filtros.q);
+    if (filtros.generoId) params.set('genero', filtros.generoId);
+    if (filtros.plataformaId) params.set('plataforma', filtros.plataformaId);
+    if (filtros.orden && filtros.orden !== 'titulo') params.set('orden', filtros.orden);
+    params.set('pagina', pagina);
+    return `/juegos?${params.toString()}`;
+  };
+  const pagina = Math.min(filtros.pagina, result.paginas);
+  if (pagina !== filtros.pagina) return res.redirect(urlPag(pagina));
   res.render('juegos/index', {
     title: 'Catálogo',
-    juegos: await service.findAll(filtros),
+    juegos: result.juegos,
+    total: result.total,
+    pagina,
+    totalPaginas: result.paginas,
+    anterior: pagina > 1 ? urlPag(pagina - 1) : null,
+    siguiente: pagina < result.paginas ? urlPag(pagina + 1) : null,
     filtros,
     generos: await generos.findAll(),
     plataformas: await plataformas.findAll(),
@@ -130,6 +148,12 @@ router.post('/:id/portada', requireAdmin, async (req, res) => {
     if (err instanceof HttpError && err.status === 400) return renderDetalle(req, res, id, { status: 400, error: err.message });
     throw err;
   }
+});
+
+router.post('/:id/portada/quitar', requireAdmin, async (req, res) => {
+  const id = parseId(req.params.id);
+  await service.quitarPortada(id);
+  res.redirect(`/juegos/${id}?msg=portadaQuitada`);
 });
 
 export default router;

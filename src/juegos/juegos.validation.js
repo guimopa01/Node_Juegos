@@ -27,9 +27,13 @@ export function validateJuego(body, { partial = false } = {}) {
 // llegan mal, simplemente se ignoran: no merece la pena mostrar un error.
 export function parseFiltros(query) {
   const id = (v) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : undefined);
+  const ordenes = ['titulo', 'anio_desc', 'anio_asc'];
+  const paginas = typeof query.pagina === 'string' ? Number(query.pagina) : 1;
   return {
     q: typeof query.q === 'string' ? query.q.trim().slice(0, 100) : '',
     generoId: id(query.genero),
     plataformaId: id(query.plataforma),
+    orden: ordenes.includes(query.orden) ? query.orden : 'titulo',
+    pagina: Number.isInteger(paginas) && paginas > 0 ? paginas : 1,
   };
 }

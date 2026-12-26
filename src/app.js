@@ -14,6 +14,8 @@ import plataformasApi from './plataformas/plataformas.api.js';
 import plataformasWeb from './plataformas/plataformas.web.js';
 import rankingApi from './ranking/ranking.api.js';
 import rankingWeb from './ranking/ranking.web.js';
+import * as bibliotecaService from './biblioteca/biblioteca.service.js';
+import usuariosWeb from './usuarios/usuarios.web.js';
 
 const app = express();
 const dirname = import.meta.dirname;
@@ -45,10 +47,17 @@ app.use(session({
 }));
 app.use(loadUser);
 
+app.use(async (req, res, next) => {
+  res.locals.jugandoCount = req.user 
+  ? await bibliotecaService.contarJugando(req.user.id) : 0;
+  next();
+});
+
 app.get('/', (req, res) => res.redirect('/juegos'));
 app.use('/', authWeb); // /register, /login, /logout
 
 // Cualquier usuario identificado
+app.use('/usuarios', requireAuth, usuariosWeb);
 app.use('/juegos', requireAuth, juegosWeb);               // leer: todos; escribir: requireAdmin dentro
 app.use('/biblioteca', requireAuth, bibliotecaWeb);
 app.use('/ranking', requireAuth, rankingWeb);

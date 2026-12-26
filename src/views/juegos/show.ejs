@@ -15,6 +15,12 @@
         <input type="file" name="portada" accept="image/jpeg,image/png,image/webp,image/gif" required>
         <button type="submit" class="btn">Subir portada</button>
       </form>
+      <% if (juego.portada) { %>
+        <form action="/juegos/<%= juego.id %>/portada/quitar" method="post" class="upload"
+          onsubmit="return confirm('¿Quitar portada?')">
+          <button type="submit" class="btn btn-danger">Quitar portada</button>
+        </form>
+      <% } %>
     <% } %>
   </div>
 
@@ -56,7 +62,7 @@
       <div class="actions actions-left">
         <a href="/juegos/<%= juego.id %>/edit" class="btn">Editar juego</a>
         <form action="/juegos/<%= juego.id %>/delete" method="post"
-              onsubmit="return confirm('¿Eliminar <%= juego.titulo.replace(/'/g, '') %>? También desaparecerá de todas las bibliotecas.')">
+              onsubmit="return confirm('¿Eliminar este juego? También desaparecerá de todas las bibliotecas.')">
           <button type="submit" class="btn btn-danger">Eliminar juego</button>
         </form>
       </div>

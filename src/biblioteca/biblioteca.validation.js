@@ -28,6 +28,11 @@ export function validateEntrada(body, { create = false, partial = false } = {}) 
     else data.estado = body.estado;
   }
 
+  if (create && body.estado === undefined) data.estado = 'pendiente';
+
+  if (data.estado === 'pendiente' && data.nota !==null && data.nota !== undefined) 
+    errors.push('No se puede poner nota a un juego que esta pendiente');
+
   if (errors.length) throw new HttpError(400, errors);
   return defined(data);
 }
