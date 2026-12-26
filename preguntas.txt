@@ -75,3 +75,23 @@ con 404 estamos dando a entender que no existe en la biblioteca
 
 
 Fase 5
+
+Comprobaciones
+
+Las notas y el ranking se actualizan correctamente
+
+Preguntas:
+
+1. En `mejorValorados`, ¿qué pasa si cambias `COUNT(e.nota)` por `COUNT(e.id)` en el `having`? Piensa en Portal 2.
+
+cuenta las entradas totales y no la nota 
+asi que saldrian juegos que no esten puntuados
+
+2. ¿Por qué `masJugados` necesita `HAVING SUM(e.horas) > 0` y `masPopulares` no necesita ningún `HAVING`?
+
+porque uno filtra por numero preciso de horas y el otro cuenta las bibliotecas
+
+3. ¿Podrías escribir el `having` de `masJugados` como un `where`? ¿Por qué?
+
+no porque where no permite utilizar sum
+

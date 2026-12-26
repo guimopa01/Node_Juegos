@@ -2,6 +2,8 @@
 import { Genero } from '../entities/Genero.js';
 import { Juego } from '../entities/Juego.js';
 import { HttpError } from '../errors.js';
+import { Entrada } from '../entities/Entrada.js';
+import { IsNull, Not } from 'typeorm';
 import * as plataformas from '../plataformas/plataformas.service.js'
 
 const repo = () => AppDataSource.getRepository(Juego);
@@ -18,7 +20,20 @@ async function save(juego) {
 const Sin_estadisticas = { notaMedia: null, numJugadores: 0};
 
 async function estadisticas(ids) {
-  return new Map();
+  if (ids.length === 0) return new Map();
+  const rows = await AppDataSource.getRepository(Entrada)
+    .createQueryBuilder('e')
+    .innerJoin('e.juego', 'j')
+    .select('j.id', 'id')
+    .addSelect('ROUND(AVG(e.nota), 1)', 'notaMedia')
+    .addSelect('COUNT(e.id)', 'numJugadores')
+    .where('j.id IN (:...ids)', { ids })
+    .groupBy('j.id')
+    .getRawMany();
+  return new Map(rows.map((r) => [r.id, { 
+    notaMedia: r.notaMedia === null ? null : Number(r.notaMedia),
+    numJugadores: Number(r.numJugadores),
+   }]));
 }
 
 /*busca todos los juegos ordenados por el titulo
@@ -69,8 +84,21 @@ export async function findOne(id){
 
 export async function detalle(id) {
   const juego = await findOne(id);
-  return Object.assign(juego, Sin_estadisticas, { resenas: [] });
-// modificar en la FASE 5
+  const stats = (await estadisticas([id])).get(id) ?? Sin_estadisticas;
+  const entradas = await AppDataSource.getRepository(Entrada).find({
+    where: { juego: { id }, resena: Not(IsNull()) },
+    relations: { user: true },
+    order: { updatedAt: 'DESC' },
+  });
+  const resenas = entradas.map((e) => ({
+    autor: e.user.nombre,
+    estado: e.estado,
+    nota: e.nota,
+    horas: e.horas,
+    resena: e.resena,
+    fecha: e.updatedAt,
+  }));
+  return Object.assign(juego, stats, { resenas });
 }
 
 export async function remove(id) {
