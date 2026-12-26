@@ -95,3 +95,9 @@ porque uno filtra por numero preciso de horas y el otro cuenta las bibliotecas
 
 no porque where no permite utilizar sum
 
+
+Fase 6 
+
+Comprobaciones:
+
+Las portadas de los juegos se muestran y se guardan en la zona indicada
