@@ -26,8 +26,10 @@ export const UserSchema = new EntitySchema({
     role:         { type: 'varchar', length: 10, default: 'user' },
     createdAt:    { type: 'datetime', name: 'created_at', createDate: true },
   },
-  // TODO fase 4: descomentar cuando Entrada tenga la relación user
-  // relations: {
-  //   entradas: { type: 'one-to-many', target: 'Entrada', inverseSide: 'user' },
-  // },
+  relations: {
+    entradas: { 
+      type: 'one-to-many', 
+      target: 'Entrada', 
+      inverseSide: 'user' },
+  },
 });

@@ -39,5 +39,10 @@ export const JuegoSchema = new EntitySchema({
         inverseJoinColumn: { name: 'plataforma_id'},
       },
     },
+    entradas:{
+      type: 'one-to-many',
+      target: 'Entrada',
+      inverseSide: 'juego'
+    },
     },
 });

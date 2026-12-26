@@ -46,3 +46,32 @@ Funciona correctamente las plataformas y su filtro
 
 Fase 4
 
+Comprobaciones
+
+npm run seed
+
+Admin: admin@gmail.com (123456789)
+Usuarios:
+guille@gmail.com
+xavi@gmail.com
+paco@gmail.com
+
+Todas las comprobaciones salieron correctamente incluido el error 404
+
+
+Preguntas:
+
+1. ¿Qué diferencia hay entre la tabla `juego_plataforma` y la tabla `biblioteca`? ¿Por qué una es una entidad y la otra no?
+
+juego_plataforma solo guarda ids y la otra es una entidad que almacena datos propios
+
+2. Si quisiéramos guardar **la fecha** en que se añadió cada plataforma a cada juego, ¿qué tendríamos que cambiar?
+
+tendriamos que crear un entidad intermedia con juego plataforma
+
+3. ¿Por qué `findOne` responde 404 (y no 403) cuando la entrada es de otro usuario?
+
+con 404 estamos dando a entender que no existe en la biblioteca
+
+
+Fase 5
