@@ -10,6 +10,8 @@ con relaciones N:M, N:M con atributos, agregados, roles y subida de ficheros.
     npm run seed         # crea la base de datos con datos de ejemplo (¡la borra antes!)
     npm run dev          # http://localhost:3000
 
+Usuarios utilizados en preguntas.md Fase 4
+
 Usuarios del seed (contraseña `12345678`):
 
 | Email | Rol |
