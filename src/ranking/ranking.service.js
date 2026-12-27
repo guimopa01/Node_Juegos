@@ -1,5 +1,7 @@
 ﻿import { AppDataSource } from '../data-source.js';
 import { Juego } from '../entities/Juego.js';
+import { Genero } from '../entities/Genero.js';
+import { User } from '../entities/User.js';
 
 const TOP = 10;
 
@@ -42,4 +44,36 @@ export async function masPopulares() {
     .orderBy('valor', 'DESC')
     .addOrderBy('j.titulo', 'ASC')
     .getRawMany());
+}
+
+export async function generosMasJugados(){
+  return numeros(await AppDataSource.getRepository(Genero)
+  .createQueryBuilder('g')
+  .innerJoin('g.juegos', 'e')
+  .innerJoin('e.entradas', 'j')
+  .select('g.id', 'id')
+  .addSelect('g.nombre', 'titulo')
+  .addSelect('SUM(j.horas)', 'valor')
+  .groupBy('g.id')
+  .having('SUM(j.horas) > 0')
+  .orderBy('valor', 'DESC')
+  .limit(TOP)
+  .getRawMany()
+);
+
+}
+
+export async function usersCompletados(){
+  return numeros(await AppDataSource.getRepository(User)
+  .createQueryBuilder('g')
+  .innerJoin('g.entradas', 'e')
+  .select('g.id', 'id')
+  .addSelect('g.name', 'titulo')
+  .addSelect('COUNT(e.id)', 'valor')
+  .where('e.estado = :estado', { estado: 'completado' })
+  .groupBy('g.id')
+  .orderBy('valor', 'DESC')
+  .limit(TOP)
+  .getRawMany()
+);
 }

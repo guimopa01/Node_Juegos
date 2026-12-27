@@ -9,6 +9,8 @@ router.get('/', async (req, res) => {
     mejorValorados: await service.mejorValorados(),
     masJugados: await service.masJugados(),
     masPopulares: await service.masPopulares(),
+    generosMasJugados: await service.generosMasJugados(),
+    usersCompletados: await service.usersCompletados(),
   });
 });
 

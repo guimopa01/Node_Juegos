@@ -10,6 +10,8 @@
     lista('⭐ Mejor valorados', mejorValorados, '', 'Hacen falta al menos 2 notas por juego.'),
     lista('⏱️ Más jugados', masJugados, 'h', 'Nadie ha apuntado horas todavía.'),
     lista('👥 Más populares', masPopulares, 'bibl.', 'Ningún juego está en una biblioteca.'),
+    lista('Generos mas jugados', generosMasJugados, 'h', 'No existe'),
+    lista('Usuarios con mas juegos completados', usersCompletados, 'completados', 'Nadie ha completado juegos'),
   ];
 %>
 
@@ -23,7 +25,11 @@
         <ol>
           <% r.juegos.forEach((j) => { %>
             <li>
-              <a href="/juegos/<%= j.id %>"><%= j.titulo %></a>
+              <% if (r.ruta) { %>
+                <a href="<%= r.ruta %><%= j.id %>"><%= j.titulo %></a>
+              <% } else { %>
+                <%= j.titulo %>
+              <% } %>
               <span class="muted"><%= j.valor %> <%= r.unidad %><% if (j.votos) { %> (<%= j.votos %> votos)<% } %></span>
             </li>
           <% }) %>
