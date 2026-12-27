@@ -30,7 +30,7 @@
       <%= juego.genero?.nombre ?? 'Sin género' %><% if (juego.anio) { %> · <%= juego.anio %><% } %>
     </p>
     <p class="tags"><% (juego.plataformas ?? []).forEach((p) => { %><a class="tag" href="/juegos?plataforma=<%= p.id %>"><%= p.nombre %></a><% }) %></p>
-
+    <p class="tags"><% (juego.etiquetas ?? []).forEach((e) => { %><a class="tag"><%= e.nombre %></a><% }) %></p>
     <div class="tiles">
       <div class="tile"><span class="tile-num"><%= juego.notaMedia ?? '—' %></span><span class="muted">nota media</span></div>
       <div class="tile"><span class="tile-num"><%= juego.numJugadores %></span><span class="muted">en bibliotecas</span></div>
@@ -56,6 +56,12 @@
           <button type="submit" class="btn btn-primary">+ Añadir a mi biblioteca</button>
         </form>
       <% } %>
+      <form action="/deseos" method="post">
+          <input type="hidden" name="juegoId" value="<%= juego.id %>">
+          <button type="submit" class="btn btn-primary">
+            Añadir a la lista de deseos
+          </button>
+        </form>
     </section>
 
     <% if (isAdmin) { %>
@@ -81,6 +87,20 @@
       <footer class="muted">
         <strong><%= r.autor %></strong> · <%- include('../partials/estado', { estado: r.estado }) %>
         · Nota: <%= r.nota ?? '—' %> · <%= r.horas %> h
+        <strong><%= r.contLikes %></strong>
+        <% if (!r.likeInvalido) { %>
+          <% if (r.like) { %>
+            <form action="/biblioteca/<%= r.id %>/dislike" method="post" class="inline-form">
+              <input type="hidden" name="juegoId" value="<%= juego.id %>">
+              <button type="submit" class="btn btn-sm">Quitar me gusta</button>
+            </form>
+          <% } else { %>
+            <form action="/biblioteca/<%= r.id %>/like" method="post" class="inline-form">
+              <input type="hidden" name="juegoId" value="<%= juego.id %>">
+              <button type="submit" class="btn btn-sm">Me gusta</button>
+            </form>
+          <% } %>
+        <% } %>
       </footer>
     </blockquote>
   <% }) %>

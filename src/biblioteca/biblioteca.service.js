@@ -2,6 +2,7 @@
 import { AppDataSource, isUniqueViolation } from '../data-source.js';
 import { Entrada, ESTADOS } from '../entities/Entrada.js';
 import { Juego } from '../entities/Juego.js';
+import { User } from '../entities/User.js';
 
 const repo = () => AppDataSource.getRepository(Entrada);
 
@@ -94,4 +95,41 @@ export async function random(userId) {
     .orderBy('RANDOM()')
     .limit(1)
     .getOne();
+}
+
+export async function like(userId, entradaId) {
+  const entrada = await repo().findOne({
+    where: {
+      id: entradaId
+    },
+    relations:{
+      user: true,
+      likes: true,
+    },
+  });
+  if (!entrada || !entrada.resena) throw new HttpError(404, 'No existe la reseña');
+  if (entrada.user?.id === userId) return;
+  const likeInvalido = entrada.likes.some((u) => u.id === userId);
+  if (likeInvalido) return;
+  const usuario = await AppDataSource.getRepository(User).findOneBy({ id: userId });
+  if (!usuario) return;
+  entrada.likes.push(usuario);
+  await repo().save(entrada);
+}
+
+export async function dislike(userId, entradaId){
+  const entrada = await repo().findOne({
+    where:{
+      id: entradaId
+    },
+    relations:{
+      likes: true
+    },
+  });
+  if (!entrada || !entrada.resena) return;
+  const antes = entrada.likes.length;
+  entrada.likes = entrada.likes.filter((u) => u.id !== userId);
+  if (entrada.likes.length !== antes) {
+    await repo().save(entrada);
+  }
 }

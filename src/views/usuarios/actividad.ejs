@@ -1,0 +1,20 @@
+<%- include('../partials/header') %>
+
+<h1>Actividad</h1>
+
+<p class="muted">Ultimas actualizaciones de los usuarios que sigues</p>
+
+<% if (entradas.length === 0) { %>
+  <p class="empty">No hay actividad.</p>
+<% } else { %>
+  <ul>
+    <% entradas.forEach((entrada) => { %>
+      <li><a href="/usuarios/<%= entrada.user.id %>"><%= entrada.user.name %></a>
+        <a href="/juegos/<%= entrada.juego.id %>"><%= entrada.juego.titulo %></a>
+        <%= entrada.estado %>
+    </li>
+    <% }); %>
+  </ul>
+<% } %>
+
+<%- include('../partials/footer') %>

@@ -16,6 +16,7 @@ import rankingApi from './ranking/ranking.api.js';
 import rankingWeb from './ranking/ranking.web.js';
 import * as bibliotecaService from './biblioteca/biblioteca.service.js';
 import usuariosWeb from './usuarios/usuarios.web.js';
+import deseosWeb from './deseos/deseos.web.js';
 
 const app = express();
 const dirname = import.meta.dirname;
@@ -61,6 +62,7 @@ app.use('/usuarios', requireAuth, usuariosWeb);
 app.use('/juegos', requireAuth, juegosWeb);               // leer: todos; escribir: requireAdmin dentro
 app.use('/biblioteca', requireAuth, bibliotecaWeb);
 app.use('/ranking', requireAuth, rankingWeb);
+app.use('/deseos', requireAuth, deseosWeb);
 app.use('/api/juegos', requireAuth, juegosApi);
 app.use('/api/biblioteca', requireAuth, bibliotecaApi);
 app.use('/api/ranking', requireAuth, rankingApi);

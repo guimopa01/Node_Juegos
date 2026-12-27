@@ -1,4 +1,4 @@
-﻿import { EntitySchema } from 'typeorm';
+﻿import { EntitySchema, JoinColumn, JoinTable } from 'typeorm';
 
 export const ROLES = ['user', 'admin'];
 
@@ -30,6 +30,45 @@ export const UserSchema = new EntitySchema({
     entradas: { 
       type: 'one-to-many', 
       target: 'Entrada', 
-      inverseSide: 'user' },
+      inverseSide: 'user' 
+    },
+    deseos:{
+      type: 'many-to-many',
+      target: 'Juego',
+      inverseSide: 'userDeseos',
+      joinTable:{
+        name: 'deseo',
+        joinColumn: {
+          name: 'user_id'
+        },
+        inverseJoinColumn: {
+          name: 'juego_id'
+        },
+      },
+    },
+    siguiendo: {
+      type: 'many-to-many',
+      target: 'User',
+      inverseSide: 'seguidores',
+      joinTable: {
+        name: 'seguidor',
+        joinColumn: { 
+          name: 'seguidor_id' 
+        },
+        inverseJoinColumn: { 
+          name: 'seguido_id' 
+        },
+      },
+    },
+    seguidores: {
+      type: 'many-to-many',
+      target: 'User',
+      inverseSide: 'siguiendo',
+    },
+    resenasLike:{
+      type: 'many-to-many',
+      target: 'Entrada',
+      inverseSide: 'likes',
+    },
   },
 });

@@ -5,11 +5,12 @@ import { GeneroSchema } from './entities/Genero.js';
 import { JuegoSchema } from './entities/Juego.js';
 import { PlataformaSchema } from './entities/Plataforma.js';
 import { UserSchema } from './entities/User.js';
+import { EtiquetaSchema } from './entities/Etiqueta.js';
 
 export const AppDataSource = new DataSource({
   type: 'better-sqlite3',
   database: 'videojuegos.sqlite',
-  entities: [UserSchema, GeneroSchema, PlataformaSchema, JuegoSchema, EntradaSchema],
+  entities: [UserSchema, GeneroSchema, PlataformaSchema, JuegoSchema, EntradaSchema, EtiquetaSchema],
   synchronize: true, // solo desarrollo: crea/actualiza las tablas a partir de las entidades
   logging: false,    // ponlo a true para ver en consola el SQL que genera el ORM
 });

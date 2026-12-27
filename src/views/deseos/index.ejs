@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+
+<div class="page-head">
+    <h1> Lista de Deseos</h1>
+    <a href="/juegos" class="btn btn-primary"> Añadir Juego</a>
+</div>
+
+<% if (juegos.length === 0){ %>
+    <p class="empty">
+        La lista de deseos esta vacia.
+    </p>
+<% } else { %>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Juego</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <% juegos.forEach((j) => { %>
+                <tr>
+                    <td>
+                        <a href="/juegos/<%= j.id %>">
+                            <strong><%= j.titulo %></strong>
+                        </a>
+                    </td>
+                    <td>
+                        <form action="/deseos/<%= j.id %>/delete" method="post"
+                                onsubmit="return confirm('¿Estás seguro?')">
+                            <button type="submit" class="btn btn-danger">Quitar</button>
+                        </form>
+                    </td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+<% } %>
+<%- include('../partials/footer') %>

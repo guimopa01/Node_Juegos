@@ -44,5 +44,24 @@ export const JuegoSchema = new EntitySchema({
       target: 'Entrada',
       inverseSide: 'juego'
     },
+    userDeseos: {
+      type: 'many-to-many',
+      target: 'User',
+      inverseSide: 'deseos',
     },
+    etiquetas:{
+      type: 'many-to-many',
+      target: 'Etiqueta',
+      inverseSide: 'juegos',
+      joinTable:{
+        name:'juego_etiqueta',
+        joinColumn:{
+          name: 'juego_id',
+        },
+        inverseJoinColumn:{
+          name: 'etiqueta_id'
+        },
+      },
+    },
+  },
 });

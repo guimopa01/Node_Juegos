@@ -66,4 +66,18 @@ router.post('/:id/delete', async (req, res) => {
   res.redirect('/biblioteca?msg=deleted');
 });
 
+router.post('/:id/like', async (req, res) => {
+  const id = parseId(req.params.id);
+  const juegoId = req.body.juegoId ? parseId(req.body.juegoId) : null;
+  await service.like(req.user.id, id);
+  res.redirect(juegoId ? `/juegos/${juegoId}` : '/juegos');
+});
+
+router.post('/:id/dislike', async (req, res) => {
+  const id = parseId(req.params.id);
+  const juegoId = req.body.juegoId ? parseId(req.body.juegoId) : null;
+  await service.dislike(req.user.id, id);
+  res.redirect(juegoId ? `/juegos/${juegoId}` : '/juegos');
+});
+
 export default router;

@@ -1,7 +1,7 @@
 import { HttpError } from '../errors.js';
 import { checkBody, defined, idList, optionalInt, optionalString, requiredString } from '../validation.js';
 
-const ALLOWED = ['titulo', 'anio', 'descripcion', 'generoId', 'plataformaIds'];
+const ALLOWED = ['titulo', 'anio', 'descripcion', 'generoId', 'plataformaIds', 'etiquetasTexto'];
 const ANIO_MIN = 1950;
 const ANIO_MAX = new Date().getFullYear() + 2; // se admiten juegos anunciados
 
@@ -17,6 +17,7 @@ export function validateJuego(body, { partial = false } = {}) {
     descripcion:   optionalString(body.descripcion, 'Descripción', errors, { max: 2000 }),
     generoId:      optionalInt(body.generoId, 'Género', errors),
     plataformaIds: idList(body.plataformaIds, 'Plataformas', errors),
+    etiquetasTexto: optionalString(body.etiquetasTexto, 'Etiquetas', errors, { max: 500 }),
   });
 
   if (errors.length) throw new HttpError(400, errors);

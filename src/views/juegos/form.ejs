@@ -46,6 +46,11 @@
     <button type="submit" class="btn btn-primary">Guardar</button>
     <a href="<%= juego.id ? `/juegos/${juego.id}` : '/juegos' %>" class="btn">Cancelar</a>
   </div>
+
+  <label>
+    Etiquetas
+    <input type="text" name="etiquetasTexto" value="<%- juego.etiquetasTexto ?? '' %>" placeholder="cooperativo, pixel art, difícil">
+  </label>
 </form>
 
 <%- include('../partials/footer') %>

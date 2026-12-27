@@ -2,6 +2,19 @@
 
 <h1>Perfil de <%= perfil.nombre %></h1>
 
+<% if (perfil.id !== miId) { %>
+  <% if (siguiendo) { %>
+    <form action="/usuarios/<%= perfil.id %>/unfollow" method="post"
+        onsubmit="return confirm('¿Estás seguro?')">
+      <button type="submit" class="btn btn-danger">Dejar de seguir</button>
+    </form>
+  <% } else { %>
+    <form action="/usuarios/<%= perfil.id %>/follow" method="post">
+      <button type="submit" class="btn btn-danger">Seguir</button>
+    </form>
+<% } %>
+<% } %>
+
 <p>Total de juegos completados: <%= perfil.totalCompletados %></p>
 
 <h2>Juegos completados</h2>

@@ -6,10 +6,32 @@ import { Entrada } from '../entities/Entrada.js';
 import { IsNull, Not } from 'typeorm';
 import { borrarPortada } from './juegos.upload.js';
 import * as plataformas from '../plataformas/plataformas.service.js'
+import { Etiqueta } from '../entities/Etiqueta.js';
 
 const repo = () => AppDataSource.getRepository(Juego);
 
 const Juegos_por_pagina = 12;
+
+async function buscadorEtiquetas(texto) {
+  if(!texto) return [];
+  const nombres = [...new Set(
+    texto.split(',')
+    .map(nombre => nombre.trim().toLowerCase())
+    .filter(nombre => nombre !== '')
+  )];
+  const repoEtiquetas = AppDataSource.getRepository(Etiqueta);
+  const etiquetas = [];
+
+  for (const nombre of nombres){
+    let etiqueta = await repoEtiquetas.findOneBy({ nombre });
+    if(!etiqueta){
+      etiqueta = new Etiqueta(nombre);
+      etiqueta = await repoEtiquetas.save(etiqueta);
+    }
+    etiquetas.push(etiqueta);
+  }
+  return etiquetas;
+}
 
 async function save(juego) {
   try {
@@ -80,10 +102,12 @@ export async function findAll({ q, generoId, plataformaId, orden = 'titulo' } = 
   if (plataformaId) qb. innerJoin('j.plataformas', 'pf', 'pf.id = :plataformaId', { plataformaId });
 
   if (pagina !== undefined) {
-    const [juegos, total] = await qb
-      .skip((pagina - 1) * Juegos_por_pagina)
-      .take(Juegos_por_pagina)
-      .getManyAndCount();
+    const todos = await qb.getMany();
+    const total = todos.length;
+    const juegos = todos.slice(
+      (pagina - 1) * Juegos_por_pagina,
+      pagina * Juegos_por_pagina
+    );
     const stats = await estadisticas(juegos.map((j) => j.id));
     return {
       juegos: juegos.map((j) => Object.assign(j, stats.get(j.id) ?? Sin_estadisticas)),
@@ -116,7 +140,9 @@ export async function findOne(id){
     where:{id}, 
     relations: {
       genero: true, 
-      plataformas: true},
+      plataformas: true,
+      etiquetas: true
+    },
       order: { 
         plataformas: {
           nombre: 'ASC'}},
@@ -125,22 +151,29 @@ export async function findOne(id){
   return juego;
 }
 
-export async function detalle(id) {
+export async function detalle(id, userId = null) {
   const juego = await findOne(id);
   const stats = (await estadisticas([id])).get(id) ?? Sin_estadisticas;
   const entradas = await AppDataSource.getRepository(Entrada).find({
     where: { juego: { id }, resena: Not(IsNull()) },
-    relations: { user: true },
+    relations: { user: true, likes: true },
     order: { updatedAt: 'DESC' },
   });
-  const resenas = entradas.map((e) => ({
+  const resenas = entradas.map((e) => {
+    const likes = e.likes ?? [];
+    return {
+    id: e.id,
     autor: e.user.nombre,
     estado: e.estado,
     nota: e.nota,
     horas: e.horas,
     resena: e.resena,
     fecha: e.updatedAt,
-  }));
+    contLikes: likes.length,
+    likeInvalido: Boolean(userId && e.user?.id === userId),
+    like: Boolean(userId && likes.some((u) => u.id === userId)),
+    };
+  })
   return Object.assign(juego, stats, { resenas });
 }
 
@@ -150,20 +183,22 @@ export async function remove(id) {
   await borrarPortada(juego.portada);
 }
 
-export async function create({ titulo, anio = null, descripcion = null, generoId = null, plataformaIds = []}){
+export async function create({ titulo, anio = null, descripcion = null, generoId = null, plataformaIds = [], etiquetasTexto = ''}){
   const juego = new Juego(titulo);
   juego.anio = anio;
   juego.descripcion = descripcion;
   juego.genero = await findGenero(generoId);
   juego.plataformas = await plataformas.findByIds(plataformaIds);
+  juego.etiquetas = await buscadorEtiquetas(etiquetasTexto);
   return save(juego);
 }
 
-export async function update (id,{generoId, plataformaIds, ...data}){
+export async function update (id,{generoId, plataformaIds, etiquetasTexto, ...data}){
   const juego = await findOne(id);
   Object.assign(juego, data);
   if (generoId !== undefined) juego.genero = await findGenero(generoId);
   if (plataformaIds !== undefined) juego.plataformas = await plataformas.findByIds(plataformaIds);
+  if (etiquetasTexto !== undefined) juego.etiquetas = await buscadorEtiquetas(etiquetasTexto);
   return save(juego);
 }
 

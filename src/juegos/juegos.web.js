@@ -45,6 +45,7 @@ const fromBody = (body) => ({
   descripcion: body.descripcion,
   generoId: body.generoId,
   plataformaIds: body.plataformaIds ?? [],
+  etiquetasTexto: body.etiquetasTexto ?? '',
 });
 
 // ---------- Catálogo (cualquier usuario identificado) ----------
@@ -85,7 +86,7 @@ router.get('/new', requireAdmin, async (req, res) => {
 async function renderDetalle(req, res, id, { status = 200, error } = {}) {
   res.status(status).render('juegos/show', {
     title: 'Juego',
-    juego: await service.detalle(id),
+    juego: await service.detalle(id, req.user?.id),
     miEntrada: await biblioteca.findByJuego(req.user.id, id), // null si no lo tengo
     estados: ESTADOS,
     message: MESSAGES[req.query.msg],
@@ -112,7 +113,8 @@ router.get('/:id/edit', requireAdmin, async (req, res) => {
   const juego = await service.findOne(parseId(req.params.id));
   await renderForm(res, {
     title: 'Editar juego',
-    juego: { ...juego, generoId: juego.genero?.id, plataformaIds: (juego.plataformas ?? []).map((p) => p.id) },
+    juego: { ...juego, generoId: juego.genero?.id, plataformaIds: (juego.plataformas ?? []).map((p) => p.id), 
+      etiquetasTexto: (juego.etiquetas ?? []).map(e => e.nombre).join(', ') },
     action: `/juegos/${juego.id}/edit`,
   });
 });

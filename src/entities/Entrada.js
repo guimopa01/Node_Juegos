@@ -1,4 +1,4 @@
-﻿import { EntitySchema, JoinColumn } from 'typeorm';
+﻿import { EntitySchema, JoinColumn, JoinTable } from 'typeorm';
 
 export const ESTADOS = ['pendiente', 'jugando', 'completado', 'abandonado'];
 
@@ -39,6 +39,22 @@ export const EntradaSchema = new EntitySchema({
       nullable: false,
       onDelete: 'CASCADE',
     },
+    likes: {
+      type: 'many-to-many',
+      target: 'User',
+      inverseSide: 'resenasLike',
+      joinTable:{
+        name: 'resena_like',
+        joinColumn:{
+          name: 'entrada_id'
+        },
+        inverseJoinColumn: {
+          name: 'user_id'
+        },
+      },
+    },
   },
-  uniques: [{name: 'UQ_biblioteca_user_juego', columns: ['user', 'juego']}],
+  uniques: [{
+    name: 'UQ_biblioteca_user_juego', 
+    columns: ['user', 'juego']}],
 });

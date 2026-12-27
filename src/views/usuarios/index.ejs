@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+
+<h1>Usuarios</h1>
+
+<% if (usuarios.length === 0) { %>
+  <p class="empty">No hay usuarios.</p>
+<% } else { %>
+  <ul>
+    <% usuarios.forEach((usuario) => { %>
+      <li><a href="/usuarios/<%= usuario.id %>"><%= usuario.name %></a></li>
+    <% }); %>
+  </ul>
+<% } %>
+
+<%- include('../partials/footer') %>
