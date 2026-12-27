@@ -7,7 +7,7 @@ import { validateEntrada } from './biblioteca.validation.js';
 
 const router = Router();
 
-const MESSAGES = { updated: 'Entrada actualizada.', deleted: 'Juego quitado de tu biblioteca.' };
+const MESSAGES = { updated: 'Entrada actualizada.', deleted: 'Juego quitado de tu biblioteca.', pendiente: 'No hay niguno para jugar' };
 
 const fromBody = (body) => ({ estado: body.estado, nota: body.nota, horas: body.horas, resena: body.resena });
 
@@ -34,6 +34,12 @@ router.post('/', async (req, res) => {
     if (err instanceof HttpError && err.status === 409) return res.redirect(`/juegos/${data.juegoId}`);
     throw err;
   }
+});
+
+router.get('/random', async (req, res) => {
+  const entrada = await service.random(req.user.id);
+  if(!entrada) return res.redirect('/biblioteca?msg=pendiente')
+  res.redirect(`/juegos/${entrada.juego.id}`);
 });
 
 router.get('/:id/edit', async (req, res) => {

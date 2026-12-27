@@ -83,3 +83,15 @@ export async function remove(userId, id) {
   const entrada = await findOne(userId, id);
   return repo().remove(entrada);
 }
+
+export async function random(userId) {
+  return repo()
+    .createQueryBuilder('e')
+    .innerJoin('e.user', 'u')
+    .innerJoinAndSelect('e.juego', 'juego')
+    .where('u.id = :userId', { userId })
+    .andWhere('e.estado = :estado', { estado: 'pendiente'})
+    .orderBy('RANDOM()')
+    .limit(1)
+    .getOne();
+}

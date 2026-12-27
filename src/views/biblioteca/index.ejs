@@ -5,6 +5,8 @@
   <a href="/juegos" class="btn btn-primary">+ Añadir juegos</a>
 </div>
 
+<a href="/biblioteca/random" class="btn btn-primary"> ¿A que juego? </a>
+
 <% if (message) { %><p class="alert alert-success"><%= message %></p><% } %>
 
 <div class="tiles">
@@ -39,7 +41,7 @@
           <td><div class="actions">
             <a href="/biblioteca/<%= e.id %>/edit" class="btn">Editar</a>
             <form action="/biblioteca/<%= e.id %>/delete" method="post"
-                  onsubmit="return confirm('¿Quitar <%= e.juego.titulo.replace(/'/g, '') %> de tu biblioteca?')">
+                  onsubmit="return confirm('¿Estas Seguro?')">
               <button type="submit" class="btn btn-danger">Quitar</button>
             </form>
           </div>
